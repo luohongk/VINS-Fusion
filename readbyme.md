@@ -6,8 +6,6 @@ docker build -f docker/Dockerfile -t ros:vins-fusion-noetic .
 
 docker pull??
 
-
-
 # 允许 X11 显示
 
   xhost +local:docker
@@ -29,10 +27,16 @@ docker pull??
 
 ```
 
-
   进入后测试
 
 # 容器内
+
+apt-get update && apt-get install -y ros-noetic-rviz
+apt install -y x11-xserver-utils
+
+source /opt/ros/noetic/setup.bash
+rm -rf build devel
+catkin_make
 
 ```
 source ~/catkin_ws/devel/setup.bash
@@ -58,3 +62,28 @@ rosrun vins vins_node src/VINS-Fusion/config/euroc/euroc_stereo_imu_config.yaml
 source ~/catkin_ws/devel/setup.bash
 
 rosbag play /data/MH_03_medium.bag
+
+# 跑 自己的鱼眼双目+IMU 示例
+
+终端1：
+
+source ~/catkin_ws/devel/setup.bash
+
+roslaunch vins vins_rviz.launch
+
+终端2：
+
+source ~/catkin_ws/devel/setup.bash
+
+rosrun vins vins_node /root/catkin_ws/src/VINS-Fusion/my_fisheye_stereo/fisheye_stereo_imu_config.yaml
+
+终端3：
+
+source ~/catkin_ws/devel/setup.bash
+
+rosbag play /data/Calibration/20260520-165452_vins.bag
+
+
+如果出现如下问题，那么需要在宿主机上执行命令：xhost +local:docker
+
+![1779363511490](image/readbyme/1779363511490.png)

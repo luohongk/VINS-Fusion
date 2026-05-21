@@ -1,0 +1,77 @@
+%YAML:1.0
+
+#common parameters
+imu: 1
+num_of_cam: 2
+
+imu_topic: "/imu_data_raw"
+image0_topic: "/cam0/image_raw"
+image1_topic: "/cam1/image_raw"
+output_path: "/data/output/"
+
+cam0_calib: "cam0_ds.yaml"
+cam1_calib: "cam1_ds.yaml"
+image_width: 1920
+image_height: 1200
+
+
+# Extrinsic parameter between IMU and Camera.
+estimate_extrinsic: 1   # 0  Have an accurate extrinsic parameters.
+                        # 1  Have an initial guess about extrinsic parameters. We will optimize around your initial guess.
+                        # 2  Don't know the extrinsic parameters. You will calibrate extrinsic automatically. Rotation must be identity, translation must be 0.
+
+# body_T_cam = T_cam_imu from kalibr DIRECTLY (no inversion!)
+# Despite the name, VINS-Fusion stores T_cam_body here (same convention as EuRoC T_BS)
+body_T_cam0: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [-0.9998726775560915, -0.015511391872278018, -0.00374504993267674, 0.015021012816273953,
+          -0.015326000778897798, 0.8681550914284786, 0.49605629814259666, -0.04556556577885374,
+          -0.0044432394644942, 0.4960505356805859, -0.8682822834044619, -0.016429451443503246,
+           0.0, 0.0, 0.0, 1.0]
+
+body_T_cam1: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [-0.9999734736347629, 0.001350491482678615, 0.007157387762411887, -0.05014439735111119,
+           0.0047819948147701016, 0.862943405718812, 0.5052779542509344, -0.04501295356319318,
+          -0.0054940469981447, 0.5052987776545407, -0.8629269730101204, -0.016229215453192176,
+           0.0, 0.0, 0.0, 1.0]
+
+#Multiple thread support
+multiple_thread: 1
+
+#feature tracker parameters
+max_cnt: 300            # max feature number in feature tracking
+min_dist: 50            # min distance between two features (pixels), larger for high-res
+freq: 10                # frequence (Hz) of publish tracking result
+F_threshold: 1.0        # ransac threshold (pixel)
+show_track: 1           # publish tracking image as topic
+flow_back: 1            # perform forward and backward optical flow
+equalize: 1             # histogram equalization, helps with fisheye uneven illumination
+
+#optimization parameters
+max_solver_time: 0.08   # max solver iteration time (ms), larger for high-res images
+max_num_iterations: 10  # max solver iterations
+keyframe_parallax: 10.0 # keyframe selection threshold (pixel)
+
+#imu parameters       The more accurate parameters you provide, the better performance
+# IMPORTANT: VINS-Fusion expects these values ~10x larger than Allan variance noise density!
+# Reference: EuRoC uses acc_n=0.1, gyr_n=0.01 for similar-grade IMU
+# Your Allan: acc=0.0085, gyr=0.0063 -> multiply by ~10x for VINS
+acc_n: 0.1              # accelerometer measurement noise (10x Allan: 0.0085*~12)
+gyr_n: 0.01             # gyroscope measurement noise (10x Allan: 0.0063*~1.6)
+acc_w: 0.005            # accelerometer bias random walk (10x Allan: 0.00049*~10)
+gyr_w: 0.003            # gyroscope bias random walk (10x Allan: 0.00029*~10)
+g_norm: 9.81007         # gravity magnitude
+
+#unsynchronization parameters
+estimate_td: 0                      # 0: fix td; 1: online estimate (was unstable, jumping to -0.09)
+td: -0.0158                         # fixed value from kalibr timeshift_cam_imu
+
+#loop closure parameters
+load_previous_pose_graph: 0
+pose_graph_save_path: "/data/output/pose_graph/"
+save_image: 1

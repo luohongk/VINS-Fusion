@@ -3,6 +3,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "camodocal/camera_models/CataCamera.h"
+#include "camodocal/camera_models/DoubleSphereCamera.h"
 #include "camodocal/camera_models/EquidistantCamera.h"
 #include "camodocal/camera_models/PinholeCamera.h"
 #include "camodocal/camera_models/PinholeFullCamera.h"
@@ -89,6 +90,17 @@ CameraFactory::generateCamera( Camera::ModelType modelType, const std::string& c
             camera->setParameters( params );
             return camera;
         }
+        case Camera::DOUBLE_SPHERE:
+        {
+            DoubleSphereCameraPtr camera( new DoubleSphereCamera );
+
+            DoubleSphereCamera::Parameters params = camera->getParameters( );
+            params.cameraName( )                  = cameraName;
+            params.imageWidth( )                  = imageSize.width;
+            params.imageHeight( )                 = imageSize.height;
+            camera->setParameters( params );
+            return camera;
+        }
     }
 }
 
@@ -127,6 +139,11 @@ CameraFactory::generateCameraFromYamlFile( const std::string& filename )
         else if ( boost::iequals( sModelType, "PINHOLE_FULL" ) )
         {
             modelType = Camera::PINHOLE_FULL;
+        }
+        else if ( boost::iequals( sModelType, "double_sphere" ) ||
+                  boost::iequals( sModelType, "ds" ) )
+        {
+            modelType = Camera::DOUBLE_SPHERE;
         }
         else
         {
@@ -179,6 +196,15 @@ CameraFactory::generateCameraFromYamlFile( const std::string& filename )
             CataCameraPtr camera( new CataCamera );
 
             CataCamera::Parameters params = camera->getParameters( );
+            params.readFromYamlFile( filename );
+            camera->setParameters( params );
+            return camera;
+        }
+        case Camera::DOUBLE_SPHERE:
+        {
+            DoubleSphereCameraPtr camera( new DoubleSphereCamera );
+
+            DoubleSphereCamera::Parameters params = camera->getParameters( );
             params.readFromYamlFile( filename );
             camera->setParameters( params );
             return camera;
