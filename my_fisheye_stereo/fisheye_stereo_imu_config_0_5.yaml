@@ -1,0 +1,79 @@
+%YAML:1.0
+
+#common parameters
+imu: 0
+num_of_cam: 2
+
+imu_topic: "/imu_data_raw"
+image0_topic: "/cam0/image_raw"
+image1_topic: "/cam1/image_raw"
+output_path: "/data/output/"
+
+cam0_calib: "cam0_mei_0_5.yaml"
+cam1_calib: "cam1_mei_0_5.yaml"
+image_width: 960
+image_height: 600
+fisheye_mask: "fisheye_mask.png"
+
+
+# Extrinsic parameter between IMU and Camera.
+estimate_extrinsic: 0   # 0  Have an accurate extrinsic parameters.
+                        # 1  Have an initial guess about extrinsic parameters. We will optimize around your initial guess.
+                        # 2  Don't know the extrinsic parameters. You will calibrate extrinsic automatically. Rotation must be identity, translation must be 0.
+
+# Extrinsic parameter between IMU and Camera.
+# VINS-Fusion convention: body_T_cam transforms a point from CAMERA frame to
+# IMU/body frame:   p_imu = body_T_cam * p_cam
+# (verified in vins_estimator/src/factor/projection_factor.cpp:46).
+# This is the INVERSE of kalibr's T_cam_imu, so the python script does
+# np.linalg.inv(T_cam_imu) before writing here.
+# Translation is metric (meters), so it is NOT affected by image downsampling.
+body_T_cam0: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [0.0064328848548850, 0.4908613293977412, -0.8712139652773734, 0.0011891009071049, 0.9999352353705597, 0.0050221096144328, 0.0102129074920993, -0.0469083857660329, 0.0093884533798356, -0.8712232398856798, -0.4907972322927583, -0.0056679021536248, 0.0000000000000000, 0.0000000000000000, 0.0000000000000000, 1.0000000000000000]
+
+body_T_cam1: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [0.0092451311049593, 0.4867715829592521, -0.8734803681675897, 0.0014985780407564, 0.9999280100713682, 0.0021812105485422, 0.0117990251821376, 0.0193403242454079, 0.0076486747582769, -0.8735265699129470, -0.4867163747302480, -0.0053927756042941, 0.0000000000000000, 0.0000000000000000, 0.0000000000000000, 1.0000000000000000]
+
+#Multiple thread support
+multiple_thread: 1
+
+#feature tracker parameters
+# Image is downsampled 0.5x (960x600), so pixel-based thresholds are halved
+# relative to the 1920x1200 config.
+max_cnt: 200            # max feature number in feature tracking
+min_dist: 15            # min distance between two features (pixels), halved for 960x600
+freq: 10                # frequence (Hz) of publish tracking result
+F_threshold: 1.0        # ransac threshold (pixel)
+show_track: 1           # publish tracking image as topic
+flow_back: 1            # perform forward and backward optical flow
+equalize: 1             # histogram equalization, helps with fisheye uneven illumination
+
+#optimization parameters
+max_solver_time: 0.04   # max solver iteration time (s), smaller is OK at lower res
+max_num_iterations: 10  # max solver iterations
+keyframe_parallax: 5.0  # keyframe selection threshold (pixel), halved for 960x600
+
+#imu parameters       The more accurate parameters you provide, the better performance
+# IMU noise is independent of image scale.
+# Allan values from kalibr: acc_n=0.008485567, gyr_n=0.006263867
+# Allan values from kalibr: acc_w=0.000492452, gyr_w=0.000291066
+acc_n: 0.008485567          # accelerometer measurement noise (scaled from Allan)
+gyr_n: 0.006263867          # gyroscope measurement noise (scaled from Allan)
+acc_w: 0.000492452          # accelerometer bias random walk (scaled from Allan)
+gyr_w: 0.000291066          # gyroscope bias random walk (scaled from Allan)
+g_norm: 9.8         # gravity magnitude
+
+#unsynchronization parameters
+estimate_td: 0                      # 0: fix td; 1: online estimate time offset between camera and imu
+td: -0.0157963494                    # t_image + td = t_imu (= +kalibr.timeshift_cam_imu)
+
+#loop closure parameters
+load_previous_pose_graph: 0
+pose_graph_save_path: "/data/output/pose_graph/"
+save_image: 1

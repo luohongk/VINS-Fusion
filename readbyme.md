@@ -10,6 +10,13 @@ docker pull??
 
   xhost +local:docker
 
+
+# rviz卡住不显示：
+sudo lsof -i :11311
+sudo kill -9 2707649（差出来占用的id）
+
+
+
 # 交互式运行
 
 ```
@@ -57,7 +64,16 @@ source ~/catkin_ws/devel/setup.bash
 
 rosrun vins vins_node src/VINS-Fusion/config/euroc/euroc_stereo_imu_config.yaml
 
+
 终端3：
+
+source ~/catkin_ws/devel/setup.bash
+
+rosrun vins vins_node src/VINS-Fusion/config/euroc/euroc_stereo_imu_config.yaml
+
+
+
+终端4：
 
 source ~/catkin_ws/devel/setup.bash
 
@@ -77,11 +93,50 @@ source ~/catkin_ws/devel/setup.bash
 
 rosrun vins vins_node /root/catkin_ws/src/VINS-Fusion/my_fisheye_stereo/fisheye_stereo_imu_config.yaml
 
+
 终端3：
 
 source ~/catkin_ws/devel/setup.bash
 
+rosrun vins vins_node /root/catkin_ws/src/VINS-Fusion/my_fisheye_stereo/fisheye_stereo_imu_config.yaml
+
+
+
+终端4：
+
+source ~/catkin_ws/devel/setup.bash
+
 rosbag play /data/Calibration/20260520-165452_vins.bag
+
+
+
+# 跑 自己的鱼眼双目+IMU 示例,0.5倍降采样
+
+终端1：
+
+source ~/catkin_ws/devel/setup.bash
+
+roslaunch vins vins_rviz.launch
+
+终端2：
+
+source ~/catkin_ws/devel/setup.bash
+
+rosrun vins vins_node /root/catkin_ws/src/VINS-Fusion/my_fisheye_stereo/fisheye_stereo_imu_config_0_5.yaml
+
+
+终端3：
+
+source ~/catkin_ws/devel/setup.bash
+
+rosrun loop_fusion loop_fusion_node /root/catkin_ws/src/VINS-Fusion/my_fisheye_stereo/fisheye_stereo_imu_config_0_5.yaml
+
+终端4：
+
+source ~/catkin_ws/devel/setup.bash
+
+rosbag play /data/Calibration/20260527-190340_vins_0_5.bag
+
 
 
 如果出现如下问题，那么需要在宿主机上执行命令：xhost +local:docker

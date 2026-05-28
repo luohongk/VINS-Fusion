@@ -1,0 +1,18 @@
+%YAML:1.0
+---
+model_type: MEI
+camera_name: cam0
+image_width: 960
+image_height: 600
+mirror_parameters:
+   xi: 1.9396599951803823e+00
+distortion_parameters:
+   k1: -2.2906229131341277e-01
+   k2: 3.1712482436174538e-01
+   p1: -8.7520123464257765e-04
+   p2: -8.1133460582718381e-04
+projection_parameters:
+   gamma1: 9.0854849696769213e+02
+   gamma2: 9.0890427098079442e+02
+   u0: 4.8211967844755480e+02
+   v0: 2.9759966187637264e+02
