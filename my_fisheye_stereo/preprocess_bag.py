@@ -82,6 +82,9 @@ def process_bag(input_bag_path, output_bag_path):
                     else:
                         gray = cv_img
 
+                    # Keep original resolution 1920x1200 (no downsampling)
+                    # Camera intrinsics in cam0_mei.yaml/cam1_mei.yaml are at 1920x1200.
+
                     # Create raw Image message
                     img_msg = bridge.cv2_to_imgmsg(gray, encoding="mono8")
                     img_msg.header = msg.header
@@ -118,7 +121,7 @@ if __name__ == '__main__':
         output_path = base + '_vins' + ext
     else:
         # Default paths
-        input_path = '/data/Calibration/20260520-165452.bag'
+        input_path = '/data/Calibration/20260527-185910.bag'
         base, ext = os.path.splitext(input_path)
         output_path = base + '_vins' + ext
 
